@@ -1,0 +1,196 @@
+1)Binary Tree Level Order Traversal – LeetCode 102 ✅
+
+
+Code:
+
+vector<vector<int>> levelOrder(TreeNode* root) {
+        
+        vector<vector<int>> bfs;
+
+        if(!root)return bfs;
+
+        queue<TreeNode*> q;
+
+        q.push(root);
+
+        while(!q.empty()){
+
+            int n=q.size();
+            vector<int> level;
+            
+            for(int i=0;i<n;i++){
+               
+                TreeNode* node=q.front();
+                q.pop();
+                level.push_back(node->val);
+                
+                if(node->left)q.push(node->left);
+                if(node->right)q.push(node->right);
+            }
+           
+            bfs.push_back(level);
+        }
+     
+     return bfs;
+}
+
+
+Alright, let’s go through the **time complexity** of this BFS level-order traversal step-by-step.
+
+1. **Initialization**
+
+   * A queue `q` is used to keep track of nodes at each level.
+   * BFS begins from the root and processes all levels.
+
+2. **Main While Loop**
+
+   while(!q.empty()) { ... }
+   
+   This loop runs until all nodes are processed.
+   In total, **each node is enqueued exactly once and dequeued exactly once**.
+
+3. **Inner For Loop**
+
+   for(int i = 0; i < n; i++) { ... }
+  
+   Here:
+
+   * `n = q.size()` → number of nodes in the current level.
+   * We loop `n` times, processing **all nodes in the current level**.
+   * For each node:
+
+     * Pop from queue (`O(1)`).
+     * Push left/right children (`O(1)` each, if they exist).
+     * Push value into the `level` vector (`O(1)`).
+
+
+### **Time Complexity Breakdown**
+
+Let:
+
+* **N** = number of nodes in the tree.
+
+1. **Queue operations**
+
+   * Each node is **pushed** once → `O(N)`.
+   * Each node is **popped** once → `O(N)`.
+
+2. **Processing nodes**
+
+   * `level.push_back()` → `O(1)` per node → total `O(N)`.
+   * Checking left/right children → `O(1)` per node.
+
+3. **Overall**
+
+   * Total work: **O(N) + O(N) + O(N) = O(N)**.
+
+### **Final Time Complexity**
+
+* **Time Complexity:** **O(N)** — each node is visited once.
+* **Space Complexity:**
+
+  * Queue can store up to the maximum number of nodes at the widest level → **O(W)**, where **W** is the maximum width of the tree.
+  * In the worst case (full binary tree), `W ≈ N/2` → **O(N)**.
+  * Plus `bfs` result vector storing all node values → **O(N)**.
+
+✅ **Final:**
+
+Time Complexity: O(N)
+Space Complexity: O(N)
+
+2)Binary Tree Level Order Traversal II (Bottom-Up) – LeetCode 107
+
+Code:
+     vector<vector<int>> levelOrderBottom(TreeNode* root) {
+
+        TreeNode* node=root;
+
+        vector<vector<int>> ans;
+        if(node==NULL)return ans;
+
+        queue<TreeNode*> q;
+
+        q.push(node);
+
+        while(!q.empty()){
+            int n=q.size();
+            vector<int> level;
+            for(int i=0;i<n;i++){
+
+                TreeNode* temp=q.front();
+
+                if(temp->left!=NULL)q.push(temp->left);
+                if(temp->right!=NULL)q.push(temp->right);
+               
+                level.push_back(temp->val);
+                q.pop();
+            }
+            ans.push_back(level);
+       
+        }
+        reverse(ans.begin(),ans.end());
+       
+            return ans; 
+}
+
+### **Step-by-step analysis for Code **
+
+#### **1. BFS traversal cost**
+
+* The `while (!q.empty())` loop visits each node exactly once.
+* Each node is enqueued and dequeued exactly once.
+* That part is **O(N)**.
+
+So far, so good.
+
+---
+
+#### **2. Insert at the beginning**
+
+```cpp
+ans.insert(ans.begin() + 0, level);
+```
+
+* In a `std::vector`, inserting at the **beginning** means **shifting all existing elements one step right**.
+* If `ans` already has `k` levels stored, shifting is **O(k)**.
+
+---
+
+#### **3. Total cost of all inserts**
+
+Let **H** be the height of the tree.
+
+* First level insert → O(0) shift
+* Second level insert → O(1) shift
+* Third level insert → O(2) shift
+  ...
+* H-th level insert → O(H-1) shift
+
+**Total insert shifting cost** = 0 + 1 + 2 + … + (H-1)
+\= **O(H²)**
+
+---
+
+#### **4. Worst case**
+
+* In a **balanced tree**, H ≈ log N, so the extra shifting cost is **O((log N)²)** (tiny compared to O(N)).
+* In a **skewed tree** (like a linked list), H = N → shifting cost is
+  0 + 1 + 2 + … + (N-1) = **O(N²)**.
+
+---
+
+✅ **Final complexity for Code 1**
+
+* **Best case (balanced tree):** O(N) BFS + O((log N)²) insert shifting ≈ O(N)
+* **Worst case (skewed tree):** O(N) BFS + O(N²) insert shifting ≈ **O(N²)**
+
+note-> This this code we can do it in two ways
+       ->Insert each level at front
+       ->After get the bfs 2D array revrese the overall the 2D array and return and
+
+Which one is Efficent?
+    ->Second Method
+           ->  Because in second method after finding bfs O(N) it will just reverse overall 2D array takes O(N)  so totally O(N)
+Which one is not efficient?
+     ->first Method
+          ->Because Each time we insert begining we will shift all the element that takes over all O(N)sqaure (worst case)when you have Skewed binary tree when you have balanced tree it will take O(Log N)square (best case)
